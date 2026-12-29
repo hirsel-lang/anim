@@ -139,15 +139,7 @@ fn skin(
     mut output: List[math3d.Mat4],
     mut rows: Bytes,
 ) noalloc {
-    result
-        .unwrap(skeleton.local_to_model(
-        rig,
-        p,
-        None,
-        skeleton.all(rig),
-        mut models,
-        0,
-    ))
+    result.unwrap(skeleton.local_to_model(rig, p, None, skeleton.all(rig), mut models, 0))
     result.unwrap(skeleton.skin_matrices(palette, view models, mut output, 0))
     result.unwrap(skeleton.write_affine_rows(view output, mut rows, 0))
 }
@@ -180,13 +172,7 @@ pub fn sample_blend_skin_cross_arch_hashes() -> Result[(), String] {
     let blended = pose_hash(p)
     let mut blended_pose = skeleton.pose(rig)
     result
-        .unwrap(skeleton.set_joint(
-        mut other,
-        0,
-        x_axis(4.0),
-        half,
-        math3d.vec3.new(3.0, 1.0, 1.0),
-    ))
+        .unwrap(skeleton.set_joint(mut other, 0, x_axis(4.0), half, math3d.vec3.new(3.0, 1.0, 1.0)))
     result.unwrap(anim.crossfade(mut blended_pose, other, 0.5, []))
     let midway = read(blended_pose, 0)
     assert(

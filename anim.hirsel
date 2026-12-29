@@ -173,8 +173,7 @@ pub fn sample_with_cursor(
     mut output: skeleton.Pose,
     mut seek: Cursor,
 ) -> Result[(), Error] noalloc {
-    if skeleton.pose_size(rest) != clip.joints
-        || skeleton.pose_size(output) != clip.joints {
+    if skeleton.pose_size(rest) != clip.joints || skeleton.pose_size(output) != clip.joints {
         return Error(BadPose)
     }
     let t = if playback == Loop && clip.duration_ns != 0 {

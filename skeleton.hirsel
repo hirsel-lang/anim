@@ -345,7 +345,9 @@ pub fn skin_matrices(
         return Error(InvalidOutput)
     }
     for i in 0u64 .. n {
-        output[at + i] = math3d.mat4.mul(models[int.widen(palette.indices[i])], palette.inverse_bind[i])
+        output[
+            at + i
+        ] = math3d.mat4.mul(models[int.widen(palette.indices[i])], palette.inverse_bind[i])
     }
     Ok(())
 }
