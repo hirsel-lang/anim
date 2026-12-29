@@ -2,7 +2,7 @@ type Values = Raw(List[math3d.Transform]) | Quantized(Packed)
 
 type Frame {
     translation: Inline[u16, 3],
-    rotation: math3d.skeleton.SmallestThree,
+    rotation: skeleton.SmallestThree,
     scale: Inline[u16, 3],
 }
 
@@ -52,7 +52,7 @@ fn value_at(values: Values, index: u64) -> math3d.Transform noalloc {
             let frame = p.frames[index]
             math3d.Transform(
                 translation: decode3(frame.translation, p.translation),
-                rotation: math3d.skeleton.unpack_rotation(frame.rotation),
+                rotation: skeleton.unpack_rotation(frame.rotation),
                 scale: decode3(frame.scale, p.scale),
             )
         },
@@ -88,7 +88,7 @@ fn pack(values: List[math3d.Transform]) -> Packed {
             mut frames,
             Frame(
                 translation: encode3(v.translation, translation),
-                rotation: option.unwrap(math3d.skeleton.pack_rotation(aligned)),
+                rotation: option.unwrap(skeleton.pack_rotation(aligned)),
                 scale: encode3(v.scale, scale),
             ),
         )

@@ -1,0 +1,101 @@
+//! Animation-owned public entry point for hierarchy, skinning and rotation packing.
+//!
+//! The implementation remains in math3d while the active glTF consumer migrates from its
+//! historical math3d.skeleton binding. These aliases keep the value types identical during that
+//! cutover and give new consumers one anim.skeleton owner.
+
+pub const NO_PARENT: u32 = math3d.skeleton.NO_PARENT
+
+pub type Skeleton = math3d.skeleton.Skeleton
+pub type Pose = math3d.skeleton.Pose
+pub type Joints = math3d.skeleton.Joints
+pub type Error = math3d.skeleton.Error
+pub type SkinPalette = math3d.skeleton.SkinPalette
+pub type SkinError = math3d.skeleton.SkinError
+pub type SmallestThree = math3d.skeleton.SmallestThree
+
+pub fn build(parents: List[u32]) -> Result[Skeleton, Error] {
+    math3d.skeleton.build(parents)
+}
+
+pub fn joint_count(skeleton: Skeleton) -> u64 noalloc {
+    math3d.skeleton.joint_count(skeleton)
+}
+
+pub fn all(skeleton: Skeleton) -> Joints noalloc {
+    math3d.skeleton.all(skeleton)
+}
+
+pub fn subtree(skeleton: Skeleton, joint: u64) -> Result[Joints, Error] noalloc {
+    math3d.skeleton.subtree(skeleton, joint)
+}
+
+pub fn pose(skeleton: Skeleton) -> Pose {
+    math3d.skeleton.pose(skeleton)
+}
+
+pub fn set_joint(
+    mut pose: Pose,
+    joint: u64,
+    translation: math3d.Vec3,
+    rotation: math3d.Quat,
+    scale: math3d.Vec3,
+) -> Result[(), Error] noalloc {
+    math3d.skeleton.set_joint(mut pose, joint, translation, rotation, scale)
+}
+
+pub fn local_to_model(
+    skeleton: Skeleton,
+    pose: Pose,
+    root: Option[math3d.Mat4],
+    joints: Joints,
+    mut output: List[math3d.Mat4],
+    at: u64,
+) -> Result[(), Error] noalloc {
+    math3d.skeleton.local_to_model(skeleton, pose, root, joints, mut output, at)
+}
+
+pub fn write_affine_rows(
+    matrices: View[List[math3d.Mat4]],
+    mut out: Bytes,
+    at: u64,
+) -> Result[(), Error] noalloc {
+    math3d.skeleton.write_affine_rows(matrices, mut out, at)
+}
+
+pub fn pose_size(pose: Pose) -> u64 noalloc {
+    math3d.skeleton.pose_size(pose)
+}
+
+pub fn joint(pose: Pose, index: u64) -> Result[math3d.Transform, Error] noalloc {
+    math3d.skeleton.joint(pose, index)
+}
+
+pub fn skin_palette(
+    skeleton: Skeleton,
+    take indices: List[u32],
+    take inverse_bind: List[math3d.Mat4],
+) -> Result[SkinPalette, SkinError] {
+    math3d.skeleton.skin_palette(skeleton, take indices, take inverse_bind)
+}
+
+pub fn skin_size(palette: SkinPalette) -> u64 noalloc {
+    math3d.skeleton.skin_size(palette)
+}
+
+pub fn skin_matrices(
+    palette: SkinPalette,
+    models: View[List[math3d.Mat4]],
+    mut output: List[math3d.Mat4],
+    at: u64,
+) -> Result[(), Error] noalloc {
+    math3d.skeleton.skin_matrices(palette, models, mut output, at)
+}
+
+pub fn pack_rotation(rotation: math3d.Quat) -> Option[SmallestThree] noalloc {
+    math3d.skeleton.pack_rotation(rotation)
+}
+
+pub fn unpack_rotation(packed: SmallestThree) -> math3d.Quat noalloc {
+    math3d.skeleton.unpack_rotation(packed)
+}

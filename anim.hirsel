@@ -150,16 +150,16 @@ pub fn sample_track(track: Track, time_ns: u64) -> math3d.Transform noalloc {
     evaluate(track, time_ns, upper_bound(track.times, time_ns, 0))
 }
 
-fn put(mut pose: math3d.skeleton.Pose, joint: u64, t: math3d.Transform) noalloc {
-    result.unwrap(math3d.skeleton.set_joint(mut pose, joint, t.translation, t.rotation, t.scale))
+fn put(mut pose: skeleton.Pose, joint: u64, t: math3d.Transform) noalloc {
+    result.unwrap(skeleton.set_joint(mut pose, joint, t.translation, t.rotation, t.scale))
 }
 
 pub fn sample(
     clip: Clip,
     time_ns: u64,
     playback: Playback,
-    rest: math3d.skeleton.Pose,
-    mut output: math3d.skeleton.Pose,
+    rest: skeleton.Pose,
+    mut output: skeleton.Pose,
 ) -> Result[(), Error] noalloc {
     let mut seek = Cursor(next: list.new())
     sample_with_cursor(clip, time_ns, playback, rest, mut output, mut seek)
@@ -169,12 +169,12 @@ pub fn sample_with_cursor(
     clip: Clip,
     time_ns: u64,
     playback: Playback,
-    rest: math3d.skeleton.Pose,
-    mut output: math3d.skeleton.Pose,
+    rest: skeleton.Pose,
+    mut output: skeleton.Pose,
     mut seek: Cursor,
 ) -> Result[(), Error] noalloc {
-    if math3d.skeleton.pose_size(rest) != clip.joints
-        || math3d.skeleton.pose_size(output) != clip.joints {
+    if skeleton.pose_size(rest) != clip.joints
+        || skeleton.pose_size(output) != clip.joints {
         return Error(BadPose)
     }
     let t = if playback == Loop && clip.duration_ns != 0 {
@@ -199,7 +199,7 @@ pub fn sample_with_cursor(
             put(mut output, j, evaluate(track, t, next))
             index += 1
         } else {
-            put(mut output, j, result.unwrap(math3d.skeleton.joint(rest, j)))
+            put(mut output, j, result.unwrap(skeleton.joint(rest, j)))
         }
     }
     Ok(())
@@ -230,21 +230,21 @@ fn weight(j: u64, amount: f32, mask: List[f32]) -> f32 noalloc {
 
 /// Blend into the existing pose. An empty mask gives every joint full influence.
 pub fn crossfade(
-    mut pose: math3d.skeleton.Pose,
-    target: math3d.skeleton.Pose,
+    mut pose: skeleton.Pose,
+    target: skeleton.Pose,
     amount: f32,
     mask: List[f32],
 ) -> Result[(), Error] noalloc {
-    let n = math3d.skeleton.pose_size(pose)
-    if math3d.skeleton.pose_size(target) != n {
+    let n = skeleton.pose_size(pose)
+    if skeleton.pose_size(target) != n {
         return Error(BadPose)
     }
     weights(n, amount, mask)?
     for j in 0u64 .. n {
         let w = weight(j, amount, mask)
         if w > 0.0f32 {
-            let a = result.unwrap(math3d.skeleton.joint(pose, j))
-            let b = result.unwrap(math3d.skeleton.joint(target, j))
+            let a = result.unwrap(skeleton.joint(pose, j))
+            let b = result.unwrap(skeleton.joint(target, j))
             put(mut pose, j, math3d.transform.interpolate(a, b, w))
         }
     }
@@ -253,23 +253,23 @@ pub fn crossfade(
 
 /// Add translation and scale differences from the reference, then apply the local rotation delta.
 pub fn additive(
-    mut pose: math3d.skeleton.Pose,
-    layer: math3d.skeleton.Pose,
-    reference: math3d.skeleton.Pose,
+    mut pose: skeleton.Pose,
+    layer: skeleton.Pose,
+    reference: skeleton.Pose,
     amount: f32,
     mask: List[f32],
 ) -> Result[(), Error] noalloc {
-    let n = math3d.skeleton.pose_size(pose)
-    if math3d.skeleton.pose_size(layer) != n || math3d.skeleton.pose_size(reference) != n {
+    let n = skeleton.pose_size(pose)
+    if skeleton.pose_size(layer) != n || skeleton.pose_size(reference) != n {
         return Error(BadPose)
     }
     weights(n, amount, mask)?
     for j in 0u64 .. n {
         let w = weight(j, amount, mask)
         if w > 0.0f32 {
-            let a = result.unwrap(math3d.skeleton.joint(pose, j))
-            let b = result.unwrap(math3d.skeleton.joint(layer, j))
-            let r = result.unwrap(math3d.skeleton.joint(reference, j))
+            let a = result.unwrap(skeleton.joint(pose, j))
+            let b = result.unwrap(skeleton.joint(layer, j))
+            let r = result.unwrap(skeleton.joint(reference, j))
             let delta = math3d.quat.mul(math3d.quat.conjugate(r.rotation), b.rotation)
             let turn = math3d.quat.slerp(math3d.quat.identity(), delta, w)
             put(

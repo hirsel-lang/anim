@@ -5,7 +5,11 @@ pkg_v1.Package(
     description: Some("Deterministic skeletal animation sampling, blending and root motion."),
     topics: Some(["animation", "gamedev", "math3d"]),
     charge: ChargeV1,
-    sources: [("anim.hirsel", "anim"), ("quantization.hirsel", "anim")],
+    sources: [
+        ("anim.hirsel", "anim"),
+        ("quantization.hirsel", "anim"),
+        ("skeleton.hirsel", "skeleton"),
+    ],
     dependencies: [
         (
             "math3d",
