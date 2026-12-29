@@ -1,0 +1,33 @@
+pkg_v1.Package(
+    name: "hirsel.ai/anim",
+    version: "1.1.0",
+    min_hirsel: "0.6.0",
+    description: Some("Deterministic skeletal animation sampling, blending and root motion."),
+    topics: Some(["animation", "gamedev", "math3d"]),
+    charge: ChargeV1,
+    sources: [("anim.hirsel", "anim"), ("quantization.hirsel", "anim")],
+    dependencies: [
+        (
+            "math3d",
+            Published(
+                package: "hirsel.ai/math3d",
+                major: 1,
+                root: "sha256:06d942a37e7bd3895966fb983f8897b78e85ed382dda345f6844524d0d75a2f3",
+                locator: Git(
+                    url: "https://github.com/hirsel-lang/math3d",
+                    rev: "465ac6463b82655a155464e1198d2e1ddda82da1",
+                    reference: None,
+                    dir: None,
+                ),
+                authority: [],
+            ),
+        ),
+        ("std", Toolchain(package: "std", major: 1, authority: [])),
+    ],
+    tests: Some(Tests(
+        sources: [("laws.hirsel", "laws")],
+        root_limit: Some(16777216),
+        grants: [],
+        runs: [],
+    )),
+)
