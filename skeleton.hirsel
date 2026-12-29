@@ -157,8 +157,9 @@ pub fn local_to_model(
     let zero: Lane = simd.splat(0.0f32)
     let mut local: Inline[f32, 36] = [0.0f32; 36]
     let mut previous = base
-    let mut previous_index = n
+    let mut previous_index = 0xffffffffffffffffu64
     let mut j = joints.from
+    let mut dst = at + j
     while j < joints.to {
         let block = j - j % 4
         let pack = view pose.blocks[j / 4]
@@ -197,10 +198,10 @@ pub fn local_to_model(
         while j < end {
             let k = j & 3
             let p = skeleton.parents[j]
-            let a = if p == NO_PARENT {
-                view base
-            } else if int.widen(p) == previous_index {
+            let a = if int.widen(p) == previous_index {
                 view previous
+            } else if p == NO_PARENT {
+                view base
             } else {
                 view output[at + int.widen(p)]
             }
@@ -235,7 +236,8 @@ pub fn local_to_model(
             )
             previous_index = j
             previous = math3d.Mat4(x: x, y: y, z: z, w: t)
-            output[at + j] = previous
+            output[dst] = previous
+            dst += 1
             j += 1
         }
     }
